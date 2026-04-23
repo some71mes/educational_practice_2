@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Отель "Яйц"</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- Навбар (общий) -->
+  <nav id="navbar" class="hidden">
+    <div class="logo"><i class="fas fa-hotel"></i> <span>Отель "Яйц"</span></div>
+    <div class="nav-tabs" id="nav-tabs"></div>
+    <div class="user-info">
+      <div class="notification-wrapper">
+        <button class="notification-bell" id="notification-bell">
+          <i class="fas fa-bell"></i>
+          <span class="notification-badge hidden" id="notification-badge">0</span>
+        </button>
+        <div class="notification-dropdown hidden" id="notification-dropdown"></div>
+      </div>
+      <i class="fas fa-user-circle"></i>
+      <span id="user-display"></span>
+      <button onclick="Auth.logout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+    </div>
+  </nav>
+
+  <!-- Экран входа -->
+  <div id="login-screen" class="container">
+    <div class="welcome-card">
+      <h1>Добро пожаловать в Отель "Яйц"</h1>
+      <p>Комфортное проживание в самом сердце города</p>
+    </div>
+    <div id="login-form" class="auth-form">
+      <div class="form-header"><i class="fas fa-sign-in-alt"></i><h2>Вход</h2></div>
+      <div class="form-group">
+        <div class="input-group"><i class="fas fa-user"></i><input type="text" id="login-username" placeholder="Логин"></div>
+        <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="login-password" placeholder="Пароль"></div>
+        <button onclick="Auth.login()" class="btn-primary"><i class="fas fa-arrow-right-to-bracket"></i> Войти</button>
+        <p class="hint">Нет аккаунта? <a href="#" onclick="Auth.toggleForm('register')">Зарегистрироваться</a></p>
+      </div>
+    </div>
+    <div id="register-form" class="auth-form hidden">
+      <div class="form-header"><i class="fas fa-user-plus"></i><h2>Регистрация</h2></div>
+      <div class="form-group">
+        <div class="input-group"><i class="fas fa-user"></i><input type="text" id="reg-name" placeholder="Имя *" required></div>
+        <div class="input-group"><i class="fas fa-at"></i><input type="text" id="reg-login" placeholder="Логин *" required></div>
+        <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="reg-email" placeholder="Email"></div>
+        <div class="input-group"><i class="fas fa-phone"></i><input type="tel" id="reg-phone" placeholder="Телефон"></div>
+        <div class="input-group"><i class="fas fa-key"></i><input type="password" id="reg-password" placeholder="Пароль *" required></div>
+        <div class="input-group"><i class="fas fa-check-circle"></i><input type="password" id="reg-password-confirm" placeholder="Подтвердите *" required></div>
+        <button onclick="Auth.register()" class="btn-primary"><i class="fas fa-user-check"></i> Зарегистрироваться</button>
+        <p class="hint">Есть аккаунт? <a href="#" onclick="Auth.toggleForm('login')">Войти</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Представление клиента -->
+  <div id="client-view" class="container hidden">
+    <!-- Поиск номеров -->
+    <div id="client-search" class="client-section">
+      <div class="dashboard-header">
+        <h2><i class="fas fa-search"></i> Поиск номеров</h2>
+        <button class="btn-toggle-search" onclick="App.toggleSearchPanel()">
+          <i class="fas fa-chevron-up" id="toggle-search-icon"></i>
+        </button>
+      </div>
+      <div class="search-card" id="search-panel">
+        <div class="search-bar">
+          <div class="search-field"><i class="fas fa-calendar-alt"></i><input type="date" id="checkIn"></div>
+          <div class="search-field"><i class="fas fa-calendar-check"></i><input type="date" id="checkOut"></div>
+          <div class="search-field"><i class="fas fa-users"></i><input type="number" id="guests" placeholder="Гостей" min="1"></div>
+        </div>
+        <!-- Фильтры -->
+        <div class="filters-panel">
+          <div class="filter-row">
+            <div class="filter-field">
+              <label><i class="fas fa-ruble-sign"></i> Цена от</label>
+              <input type="number" id="price-from" placeholder="0" min="0">
+            </div>
+            <div class="filter-field">
+              <label><i class="fas fa-ruble-sign"></i> Цена до</label>
+              <input type="number" id="price-to" placeholder="Любая" min="0">
+            </div>
+            <div class="filter-field">
+              <label><i class="fas fa-sort"></i> Сортировка</label>
+              <select id="sort-by">
+                <option value="default">По умолчанию</option>
+                <option value="price-asc">Цена ↑</option>
+                <option value="price-desc">Цена ↓</option>
+                <option value="capacity-asc">Вместимость ↑</option>
+                <option value="capacity-desc">Вместимость ↓</option>
+              </select>
+            </div>
+          </div>
+          <div class="filter-row">
+            <div class="amenities-filter">
+              <label><i class="fas fa-wifi"></i> Удобства</label>
+              <div class="amenities-checkboxes" id="amenities-filter-list"></div>
+            </div>
+          </div>
+          <button onclick="App.renderRooms()" class="btn-search"><i class="fas fa-search"></i> Найти</button>
+        </div>
+      </div>
+      <div class="rooms-section">
+        <h3><i class="fas fa-bed"></i> Доступные номера</h3>
+        <div id="rooms-list" class="grid-container"></div>
+      </div>
+    </div>
+    
+    <!-- Мои бронирования -->
+    <div id="client-bookings" class="client-section hidden">
+      <h3><i class="fas fa-calendar-check"></i> Мои бронирования</h3>
+      <div id="my-bookings" class="list-container"></div>
+    </div>
+    
+    <!-- Профиль -->
+    <div id="client-profile" class="client-section hidden">
+      <h3><i class="fas fa-user-circle"></i> Мой профиль</h3>
+      <div class="profile-container">
+        <form class="profile-form" id="profile-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label><i class="fas fa-user"></i> Имя</label>
+              <input type="text" id="profile-name" placeholder="Ваше имя">
+            </div>
+            <div class="form-field">
+              <label><i class="fas fa-at"></i> Логин</label>
+              <input type="text" id="profile-login" disabled>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label><i class="fas fa-envelope"></i> Email</label>
+              <input type="email" id="profile-email" placeholder="Email">
+            </div>
+            <div class="form-field">
+              <label><i class="fas fa-phone"></i> Телефон</label>
+              <input type="tel" id="profile-phone" placeholder="Телефон">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label><i class="fas fa-key"></i> Новый пароль</label>
+              <input type="password" id="profile-password" placeholder="Оставьте пустым, чтобы не менять">
+            </div>
+            <div class="form-field">
+              <label><i class="fas fa-check-circle"></i> Подтвердите пароль</label>
+              <input type="password" id="profile-password-confirm" placeholder="Подтвердите">
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-save" onclick="App.updateProfile()">
+              <i class="fas fa-save"></i> Сохранить изменения
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Уведомления -->
+    <div id="client-notifications" class="client-section hidden">
+      <h3><i class="fas fa-bell"></i> Уведомления</h3>
+      <div id="client-notifications-list" class="list-container"></div>
+    </div>
+  </div>
+
+  <!-- Представление админа -->
+  <div id="admin-view" class="container hidden">
+    <div id="admin-rooms" class="admin-section">
+      <h3><i class="fas fa-hotel"></i> Номера</h3>
+      <div id="admin-rooms-list" class="grid-container"></div>
+    </div>
+    <div id="admin-add-room" class="admin-section hidden">
+      <div class="add-room-card">
+        <h3><i class="fas fa-plus-circle"></i> Добавить номер</h3>
+        <div class="form-group">
+          <input type="text" id="new-room-num" placeholder="Номер">
+          <input type="text" id="new-room-desc" placeholder="Описание">
+          <input type="number" id="new-room-price" placeholder="Цена">
+          <input type="number" id="new-room-cap" placeholder="Вместимость">
+          <div class="file-upload">
+            <label for="new-room-photo"><i class="fas fa-camera"></i> Фото</label>
+            <input type="file" id="new-room-photo" accept="image/*" style="display:none">
+            <span id="file-name">Файл не выбран</span>
+          </div>
+          <button onclick="Rooms.addRoom()" class="btn-success"><i class="fas fa-save"></i> Добавить</button>
+        </div>
+      </div>
+    </div>
+    <div id="admin-bookings" class="admin-section hidden">
+      <h3><i class="fas fa-clipboard-list"></i> Заявки</h3>
+      <div id="admin-bookings-list" class="list-container"></div>
+    </div>
+    <div id="admin-notifications" class="admin-section hidden">
+      <h3><i class="fas fa-bell"></i> Уведомления</h3>
+      <div id="admin-notifications-list" class="list-container"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="storage.js"></script>
+  <script src="auth.js"></script>
+  <script src="rooms.js"></script>
+  <script src="bookings.js"></script>
+  <script src="admin.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
